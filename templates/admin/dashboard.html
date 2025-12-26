@@ -1,0 +1,221 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard - MovieHub{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="mb-4">Admin Dashboard</h1>
+    
+    <!-- Stats Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card bg-primary text-white h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-uppercase">Movies</h6>
+                            <h2 class="mb-0">{{ movie_count }}</h2>
+                        </div>
+                        <i class="fas fa-film fa-3x opacity-50"></i>
+                    </div>
+                </div>
+                <div class="card-footer d-flex align-items-center justify-content-between">
+                    <a href="{{ url_for('admin_movies') }}" class="text-white text-decoration-none">View Details</a>
+                    <i class="fas fa-angle-right"></i>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3 mb-3">
+            <div class="card bg-success text-white h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-uppercase">Users</h6>
+                            <h2 class="mb-0">{{ user_count }}</h2>
+                        </div>
+                        <i class="fas fa-users fa-3x opacity-50"></i>
+                    </div>
+                </div>
+                <div class="card-footer d-flex align-items-center justify-content-between">
+                    <a href="{{ url_for('admin_users') }}" class="text-white text-decoration-none">View Details</a>
+                    <i class="fas fa-angle-right"></i>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3 mb-3">
+            <div class="card bg-warning text-white h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-uppercase">Bookings</h6>
+                            <h2 class="mb-0">{{ booking_count }}</h2>
+                        </div>
+                        <i class="fas fa-ticket-alt fa-3x opacity-50"></i>
+                    </div>
+                </div>
+                <div class="card-footer d-flex align-items-center justify-content-between">
+                    <a href="{{ url_for('admin_bookings') }}" class="text-white text-decoration-none">View Details</a>
+                    <i class="fas fa-angle-right"></i>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3 mb-3">
+            <div class="card bg-info text-white h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-uppercase">Showings</h6>
+                            <h2 class="mb-0">{{ showing_count }}</h2>
+                        </div>
+                        <i class="fas fa-calendar-alt fa-3x opacity-50"></i>
+                    </div>
+                </div>
+                <div class="card-footer d-flex align-items-center justify-content-between">
+                    <a href="{{ url_for('admin_showings') }}" class="text-white text-decoration-none">View Details</a>
+                    <i class="fas fa-angle-right"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row">
+        <!-- Recent Bookings -->
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-ticket-alt me-2"></i>Recent Bookings</h5>
+                </div>
+                <div class="card-body">
+                    {% if recent_bookings %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>User</th>
+                                    <th>Movie</th>
+                                    <th>Seats</th>
+                                    <th>Date</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for booking in recent_bookings %}
+                                <tr>
+                                    <td>{{ booking.user.username }}</td>
+                                    <td>{{ booking.showing.movie.title }}</td>
+                                    <td>{{ booking.num_seats }}</td>
+                                    <td>{{ booking.booking_time.strftime('%b %d, %H:%M') }}</td>
+                                    <td>
+                                        {% if booking.status == 'active' %}
+                                        <span class="badge bg-success">Active</span>
+                                        {% elif booking.status == 'cancelled' %}
+                                        <span class="badge bg-danger">Cancelled</span>
+                                        {% else %}
+                                        <span class="badge bg-secondary">{{ booking.status }}</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="text-end mt-3">
+                        <a href="{{ url_for('admin_bookings') }}" class="btn btn-sm btn-outline-primary">
+                            View All Bookings
+                        </a>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-info mb-0">
+                        No recent bookings found.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Upcoming Showings -->
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-calendar-alt me-2"></i>Upcoming Showings</h5>
+                </div>
+                <div class="card-body">
+                    {% if upcoming_showings %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Movie</th>
+                                    <th>Theater</th>
+                                    <th>Date</th>
+                                    <th>Time</th>
+                                    <th>Seats</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for showing in upcoming_showings %}
+                                <tr>
+                                    <td>{{ showing.movie.title }}</td>
+                                    <td>{{ showing.theater.name }}</td>
+                                    <td>{{ showing.showing_time.strftime('%b %d') }}</td>
+                                    <td>{{ showing.showing_time.strftime('%H:%M') }}</td>
+                                    <td>{{ showing.available_seats }}/{{ showing.theater.capacity }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="text-end mt-3">
+                        <a href="{{ url_for('admin_showings') }}" class="btn btn-sm btn-outline-primary">
+                            View All Showings
+                        </a>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-info mb-0">
+                        No upcoming showings found.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Admin Actions -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-cog me-2"></i>Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <a href="{{ url_for('admin_add_movie') }}" class="btn btn-outline-primary d-block">
+                                <i class="fas fa-plus-circle me-2"></i>Add Movie
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a href="{{ url_for('admin_add_actor') }}" class="btn btn-outline-primary d-block">
+                                <i class="fas fa-user-plus me-2"></i>Add Actor
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a href="{{ url_for('admin_add_genre') }}" class="btn btn-outline-primary d-block">
+                                <i class="fas fa-tag me-2"></i>Add Genre
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a href="{{ url_for('admin_add_showing') }}" class="btn btn-outline-primary d-block">
+                                <i class="fas fa-calendar-plus me-2"></i>Add Showing
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

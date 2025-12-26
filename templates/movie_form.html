@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+
+{% block title %}
+    {% if action == 'add' %}Add Movie{% else %}Edit Movie{% endif %} - MovieHub
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        {% if action == 'add' %}
+                        <i class="fas fa-plus-circle me-2"></i>Add New Movie
+                        {% else %}
+                        <i class="fas fa-edit me-2"></i>Edit Movie
+                        {% endif %}
+                    </h4>
+                </div>
+                
+                <div class="card-body">
+                    <form method="POST" 
+                          action="{% if action == 'add' %}{{ url_for('admin_add_movie') }}{% else %}{{ url_for('admin_edit_movie', movie_id=movie.id) }}{% endif %}">
+                        {{ form.hidden_tag() }}
+                        
+                        <div class="mb-3">
+                            {{ form.title.label(class="form-label") }}
+                            {{ form.title(class="form-control") }}
+                            {% for error in form.title.errors %}
+                            <div class="text-danger">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            {{ form.description.label(class="form-label") }}
+                            {{ form.description(class="form-control", rows=4) }}
+                            {% for error in form.description.errors %}
+                            <div class="text-danger">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                {{ form.release_date.label(class="form-label") }}
+                                {{ form.release_date(class="form-control", type="date") }}
+                                {% for error in form.release_date.errors %}
+                                <div class="text-danger">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                {{ form.duration.label(class="form-label") }}
+                                {{ form.duration(class="form-control", type="number", min=1) }}
+                                {% for error in form.duration.errors %}
+                                <div class="text-danger">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            {{ form.poster_url.label(class="form-label") }}
+                            {{ form.poster_url(class="form-control", placeholder="https://example.com/image.jpg") }}
+                            {% for error in form.poster_url.errors %}
+                            <div class="text-danger">{{ error }}</div>
+                            {% endfor %}
+                            <div class="form-text">Enter a complete URL including http:// or https:// for the movie poster image</div>
+                            
+                            {% if form.poster_url.data %}
+                            <div class="mt-2">
+                                <label class="form-label">Poster Preview:</label>
+                                <div class="border p-2">
+                                    <img src="{{ form.poster_url.data }}" class="img-fluid" style="max-height: 200px;" 
+                                         onerror="this.onerror=null; this.src=''; this.alt='Invalid image URL'; this.parentElement.classList.add('text-danger');">
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                {{ form.actor_ids.label(class="form-label") }}
+                                {{ form.actor_ids(class="form-select", multiple="multiple", size=6) }}
+                                {% for error in form.actor_ids.errors %}
+                                <div class="text-danger">{{ error }}</div>
+                                {% endfor %}
+                                <div class="form-text">Hold Ctrl/Cmd to select multiple actors</div>
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                {{ form.genre_ids.label(class="form-label") }}
+                                {{ form.genre_ids(class="form-select", multiple="multiple", size=6) }}
+                                {% for error in form.genre_ids.errors %}
+                                <div class="text-danger">{{ error }}</div>
+                                {% endfor %}
+                                <div class="form-text">Hold Ctrl/Cmd to select multiple genres</div>
+                            </div>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between mt-4">
+                            <a href="{{ url_for('admin_movies') }}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left me-1"></i>Back to Movies
+                            </a>
+                            {{ form.submit(class="btn btn-primary") }}
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

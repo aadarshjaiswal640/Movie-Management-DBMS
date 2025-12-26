@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Theaters - Admin - MovieHub{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Manage Theaters</h1>
+        <a href="{{ url_for('admin_add_theater') }}" class="btn btn-primary">
+            <i class="fas fa-plus-circle me-2"></i>Add Theater
+        </a>
+    </div>
+    
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">All Theaters</h5>
+        </div>
+        <div class="card-body">
+            {% if theaters %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Name</th>
+                            <th>Capacity</th>
+                            <th>Showings Count</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for theater in theaters %}
+                        <tr>
+                            <td>{{ theater.id }}</td>
+                            <td>{{ theater.name }}</td>
+                            <td>{{ theater.capacity }} seats</td>
+                            <td>
+                                <span class="badge bg-secondary">{{ theater.showings|length }}</span>
+                            </td>
+                            <td>
+                                <div class="btn-group" role="group">
+                                    <a href="{{ url_for('admin_edit_theater', theater_id=theater.id) }}" 
+                                       class="btn btn-sm btn-outline-secondary" title="Edit">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <button type="button" class="btn btn-sm btn-outline-danger" 
+                                            data-bs-toggle="modal" data-bs-target="#deleteModal{{ theater.id }}" title="Delete">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                                
+                                <!-- Delete Confirmation Modal -->
+                                <div class="modal fade" id="deleteModal{{ theater.id }}" tabindex="-1" 
+                                     aria-labelledby="deleteModalLabel{{ theater.id }}" aria-hidden="true">
+                                    <div class="modal-dialog">
+                                        <div class="modal-content">
+                                            <div class="modal-header bg-danger text-white">
+                                                <h5 class="modal-title" id="deleteModalLabel{{ theater.id }}">
+                                                    Confirm Delete
+                                                </h5>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                Are you sure you want to delete the theater "{{ theater.name }}"?
+                                                This action cannot be undone and may affect showings scheduled in this theater.
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                                <form action="{{ url_for('admin_delete_theater', theater_id=theater.id) }}" method="POST">
+                                                    <button type="submit" class="btn btn-danger">Delete</button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="alert alert-info">
+                No theaters found in the database. Click the "Add Theater" button to add a new theater.
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

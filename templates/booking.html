@@ -1,0 +1,212 @@
+{% extends 'base.html' %}
+
+{% block title %}Book Tickets - {{ showing.movie.title }} - MovieHub{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">Select Your Seats</h4>
+                </div>
+                <div class="card-body">
+                    <!-- Movie & Showing Info -->
+                    <div class="mb-4">
+                        <h5>{{ showing.movie.title }}</h5>
+                        <p class="mb-1">
+                            <strong>Theater:</strong> {{ showing.theater.name }}
+                        </p>
+                        <p class="mb-1">
+                            <strong>Date & Time:</strong> 
+                            {{ showing.showing_time.strftime('%a, %b %d, %Y') }} at 
+                            {{ showing.showing_time.strftime('%I:%M %p') }}
+                        </p>
+                        <p class="mb-1">
+                            <strong>Price:</strong> ${{ showing.price }} per seat
+                        </p>
+                        <p class="mb-0">
+                            <strong>Available Seats:</strong> {{ showing.available_seats }}
+                        </p>
+                    </div>
+                    
+                    <hr>
+                    
+                    <!-- Seat Selection -->
+                    <div class="text-center mb-4">
+                        <div class="screen-container">
+                            <div class="screen">Screen</div>
+                        </div>
+                    </div>
+                    
+                    <div id="seat-map" class="mb-4">
+                        <!-- Seat map will be loaded dynamically -->
+                        <div class="text-center">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                            <p>Loading seats...</p>
+                        </div>
+                    </div>
+                    
+                    <div class="row gx-2 mb-4">
+                        <div class="col-auto">
+                            <div class="seat-legend available"></div>
+                            <span class="legend-text">Available</span>
+                        </div>
+                        <div class="col-auto">
+                            <div class="seat-legend selected"></div>
+                            <span class="legend-text">Selected</span>
+                        </div>
+                        <div class="col-auto">
+                            <div class="seat-legend booked"></div>
+                            <span class="legend-text">Booked</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card sticky-top" style="top: 20px;">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0">Your Booking</h4>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('book_tickets') }}" id="booking-form">
+                        {{ form.hidden_tag() }}
+                        {{ form.showing_id }}
+                        
+                        <div class="mb-3">
+                            <h5>{{ showing.movie.title }}</h5>
+                            <p class="mb-1">
+                                {{ showing.showing_time.strftime('%a, %b %d, %Y') }} at 
+                                {{ showing.showing_time.strftime('%I:%M %p') }}
+                            </p>
+                            <p class="mb-0">{{ showing.theater.name }}</p>
+                        </div>
+                        
+                        <hr>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Selected Seats</label>
+                            <div id="selected-seats-display" class="form-control bg-light">
+                                None selected
+                            </div>
+                            {{ form.seat_numbers(class="d-none") }}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Number of Seats</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-chair"></i></span>
+                                {{ form.num_seats(class="form-control", readonly=true) }}
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label class="form-label">Total Price</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-dollar-sign"></i></span>
+                                <input type="text" class="form-control" id="total-price" readonly 
+                                       value="$0.00">
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid">
+                            {{ form.submit(class="btn btn-success btn-lg", disabled=true) }}
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block styles %}
+<style>
+    .screen-container {
+        margin-bottom: 20px;
+    }
+    .screen {
+        background-color: #ccc;
+        height: 10px;
+        border-radius: 5px;
+        margin-bottom: 15px;
+        box-shadow: 0 3px 10px rgba(255,255,255,0.7);
+    }
+    .seat-row {
+        display: flex;
+        justify-content: center;
+        margin-bottom: 10px;
+    }
+    .seat {
+        width: 30px;
+        height: 30px;
+        margin: 3px;
+        border-radius: 5px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.8rem;
+        font-weight: bold;
+        transition: all 0.2s;
+    }
+    .seat.available {
+        background-color: #444;
+        color: white;
+    }
+    .seat.booked {
+        background-color: #dc3545;
+        cursor: not-allowed;
+        color: white;
+    }
+    .seat.selected {
+        background-color: #28a745;
+        color: white;
+    }
+    .seat:hover:not(.booked) {
+        transform: scale(1.1);
+    }
+    .row-label {
+        width: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        margin-right: 10px;
+    }
+    .seat-legend {
+        width: 20px;
+        height: 20px;
+        border-radius: 3px;
+        display: inline-block;
+        margin-right: 5px;
+    }
+    .seat-legend.available {
+        background-color: #444;
+    }
+    .seat-legend.selected {
+        background-color: #28a745;
+    }
+    .seat-legend.booked {
+        background-color: #dc3545;
+    }
+    .legend-text {
+        font-size: 0.9rem;
+        margin-right: 15px;
+    }
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/booking.js') }}"></script>
+<script>
+    // Initialize the booking process
+    document.addEventListener('DOMContentLoaded', function() {
+        initBooking({{ showing.id }}, {{ showing.theater_id }}, {{ showing.price }});
+    });
+</script>
+{% endblock %}

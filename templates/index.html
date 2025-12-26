@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+
+{% block title %}MovieHub - Home{% endblock %}
+
+{% block content %}
+<div class="px-4 pt-5 my-5 text-center">
+    <h1 class="display-4 fw-bold text-body-emphasis">Welcome to MovieHub</h1>
+    <div class="col-lg-6 mx-auto">
+        <p class="lead mb-4">
+            Your premier destination for booking movie tickets and managing your cinema experience.
+            Browse our collection of latest movies, check showtimes, and book your seats with ease.
+        </p>
+        <div class="d-grid gap-2 d-sm-flex justify-content-sm-center mb-5">
+            <a href="{{ url_for('movie_list') }}" class="btn btn-primary btn-lg px-4 me-sm-3">Browse Movies</a>
+            {% if not current_user.is_authenticated %}
+            <a href="{{ url_for('register') }}" class="btn btn-outline-secondary btn-lg px-4">Sign Up</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Upcoming Showings Section -->
+<section class="mb-5">
+    <div class="container">
+        <h2 class="mb-4">Upcoming Showings</h2>
+        
+        {% if upcoming_showings %}
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+            {% for showing in upcoming_showings %}
+            <div class="col">
+                <div class="card h-100">
+                    <div class="card-header bg-primary text-white">
+                        {{ showing.showing_time.strftime('%a, %b %d, %Y') }} at {{ showing.showing_time.strftime('%I:%M %p') }}
+                    </div>
+                    <div class="card-body">
+                        <h5 class="card-title">{{ showing.movie.title }}</h5>
+                        <p class="card-text">
+                            <strong>Theater:</strong> {{ showing.theater.name }}<br>
+                            <strong>Price:</strong> ${{ showing.price }}<br>
+                            <strong>Available Seats:</strong> {{ showing.available_seats }}
+                        </p>
+                    </div>
+                    <div class="card-footer">
+                        <a href="{{ url_for('showing_detail', showing_id=showing.id) }}" class="btn btn-outline-primary btn-sm">Book Tickets</a>
+                        <a href="{{ url_for('movie_detail', movie_id=showing.movie.id) }}" class="btn btn-outline-secondary btn-sm">Movie Details</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="alert alert-info">
+            No upcoming showings available at the moment. Please check back later.
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- New Movies Section -->
+<section>
+    <div class="container">
+        <h2 class="mb-4">New Releases</h2>
+        
+        {% if new_movies %}
+        <div class="row">
+            {% for movie in new_movies %}
+            <div class="col-md-6 col-lg-3 mb-4">
+                <div class="card h-100">
+                    {% if movie.poster_url %}
+                    <img src="{{ movie.poster_url }}" class="card-img-top" alt="{{ movie.title }}">
+                    {% else %}
+                    <div class="card-img-top bg-secondary d-flex align-items-center justify-content-center" style="height: 300px;">
+                        <i class="fas fa-film fa-5x text-light"></i>
+                    </div>
+                    {% endif %}
+                    <div class="card-body">
+                        <h5 class="card-title">{{ movie.title }}</h5>
+                        <p class="card-text">
+                            <small class="text-muted">
+                                {% if movie.release_date %}
+                                Released: {{ movie.release_date.strftime('%b %d, %Y') }}
+                                {% endif %}
+                            </small>
+                        </p>
+                        <p class="card-text">
+                            {{ movie.description|truncate(100) }}
+                        </p>
+                    </div>
+                    <div class="card-footer">
+                        <a href="{{ url_for('movie_detail', movie_id=movie.id) }}" class="btn btn-primary btn-sm">View Details</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="alert alert-info">
+            No new movies available at the moment. Please check back later.
+        </div>
+        {% endif %}
+        
+        <div class="text-center mt-4">
+            <a href="{{ url_for('movie_list') }}" class="btn btn-outline-primary">View All Movies</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

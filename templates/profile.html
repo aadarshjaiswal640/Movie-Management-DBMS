@@ -1,0 +1,164 @@
+{% extends 'base.html' %}
+
+{% block title %}My Profile - MovieHub{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <!-- User Profile Section -->
+        <div class="col-lg-4 mb-4">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="fas fa-user-circle me-2"></i>Profile</h4>
+                </div>
+                <div class="card-body">
+                    <div class="text-center mb-4">
+                        <div class="avatar-circle mx-auto mb-3">
+                            <span class="initials">{{ user.username[0] | upper }}</span>
+                        </div>
+                        <h5>{{ user.username }}</h5>
+                        <p class="text-muted">{{ user.email }}</p>
+                        <p class="text-muted">
+                            <small>
+                                Member since {{ user.created_at.strftime('%b %d, %Y') }}
+                            </small>
+                        </p>
+                        {% if user.is_admin %}
+                        <span class="badge bg-success">Admin</span>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="d-grid">
+                        <a href="#" class="btn btn-outline-primary">
+                            <i class="fas fa-key me-2"></i>Change Password
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Booking History Section -->
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="fas fa-ticket-alt me-2"></i>Booking History</h4>
+                </div>
+                <div class="card-body">
+                    {% if bookings %}
+                    <div class="accordion" id="bookingAccordion">
+                        {% for booking in bookings %}
+                        <div class="accordion-item">
+                            <h2 class="accordion-header" id="heading{{ booking.id }}">
+                                <button class="accordion-button collapsed" type="button" 
+                                        data-bs-toggle="collapse" data-bs-target="#collapse{{ booking.id }}" 
+                                        aria-expanded="false" aria-controls="collapse{{ booking.id }}">
+                                    <div class="d-flex justify-content-between align-items-center w-100 me-3">
+                                        <div>
+                                            <strong>{{ booking.showing.movie.title }}</strong>
+                                            <small class="text-muted ms-2">
+                                                {{ booking.showing.showing_time.strftime('%b %d, %Y at %I:%M %p') }}
+                                            </small>
+                                        </div>
+                                        <div>
+                                            {% if booking.status == 'active' %}
+                                            <span class="badge bg-success">Active</span>
+                                            {% elif booking.status == 'cancelled' %}
+                                            <span class="badge bg-danger">Cancelled</span>
+                                            {% else %}
+                                            <span class="badge bg-secondary">{{ booking.status }}</span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </button>
+                            </h2>
+                            <div id="collapse{{ booking.id }}" class="accordion-collapse collapse" 
+                                 aria-labelledby="heading{{ booking.id }}" data-bs-parent="#bookingAccordion">
+                                <div class="accordion-body">
+                                    <div class="row">
+                                        <div class="col-md-8">
+                                            <p><strong>Movie:</strong> {{ booking.showing.movie.title }}</p>
+                                            <p><strong>Theater:</strong> {{ booking.showing.theater.name }}</p>
+                                            <p><strong>Date & Time:</strong> {{ booking.showing.showing_time.strftime('%a, %b %d, %Y at %I:%M %p') }}</p>
+                                            <p><strong>Seats:</strong> {{ booking.num_seats }}</p>
+                                            <p><strong>Seat Numbers:</strong> {{ booking.seat_numbers }}</p>
+                                            <p><strong>Total Price:</strong> ${{ booking.total_price }}</p>
+                                            <p><strong>Booking Date:</strong> {{ booking.booking_time.strftime('%b %d, %Y at %I:%M %p') }}</p>
+                                        </div>
+                                        <div class="col-md-4 text-end">
+                                            {% if booking.status == 'active' and booking.showing.showing_time > now %}
+                                            <button type="button" class="btn btn-danger" 
+                                                    data-bs-toggle="modal" data-bs-target="#cancelModal{{ booking.id }}">
+                                                <i class="fas fa-times me-2"></i>Cancel Booking
+                                            </button>
+                                            
+                                            <!-- Cancel Confirmation Modal -->
+                                            <div class="modal fade" id="cancelModal{{ booking.id }}" tabindex="-1" 
+                                                 aria-labelledby="cancelModalLabel{{ booking.id }}" aria-hidden="true">
+                                                <div class="modal-dialog">
+                                                    <div class="modal-content">
+                                                        <div class="modal-header bg-danger text-white">
+                                                            <h5 class="modal-title" id="cancelModalLabel{{ booking.id }}">
+                                                                Confirm Cancellation
+                                                            </h5>
+                                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                        </div>
+                                                        <div class="modal-body">
+                                                            <p>Are you sure you want to cancel this booking?</p>
+                                                            <p><strong>Movie:</strong> {{ booking.showing.movie.title }}</p>
+                                                            <p><strong>Date & Time:</strong> {{ booking.showing.showing_time.strftime('%a, %b %d, %Y at %I:%M %p') }}</p>
+                                                            <p><strong>Seats:</strong> {{ booking.seat_numbers }}</p>
+                                                            <p class="text-danger">This action cannot be undone.</p>
+                                                        </div>
+                                                        <div class="modal-footer">
+                                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                                            <form action="{{ url_for('cancel_booking', booking_id=booking.id) }}" method="POST">
+                                                                <button type="submit" class="btn btn-danger">Cancel Booking</button>
+                                                            </form>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="alert alert-info text-center py-5">
+                        <i class="fas fa-ticket-alt fa-3x mb-3"></i>
+                        <h5>No bookings found</h5>
+                        <p class="mb-0">You haven't made any bookings yet.</p>
+                        <div class="mt-3">
+                            <a href="{{ url_for('movie_list') }}" class="btn btn-primary">Browse Movies</a>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block styles %}
+<style>
+    .avatar-circle {
+        width: 100px;
+        height: 100px;
+        background-color: var(--bs-primary);
+        border-radius: 50%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+    
+    .initials {
+        font-size: 48px;
+        color: white;
+        font-weight: bold;
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,141 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ movie.title }} - MovieHub{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-5">
+        <!-- Movie Poster -->
+        <div class="col-md-4 mb-4 mb-md-0">
+            {% if movie.poster_url %}
+            <img src="{{ movie.poster_url }}" class="img-fluid rounded" alt="{{ movie.title }}">
+            {% else %}
+            <div class="bg-secondary rounded d-flex align-items-center justify-content-center" style="height: 450px;">
+                <i class="fas fa-film fa-5x text-light"></i>
+            </div>
+            {% endif %}
+        </div>
+        
+        <!-- Movie Details -->
+        <div class="col-md-8">
+            <h1 class="mb-3">{{ movie.title }}</h1>
+            
+            <!-- Movie Metadata -->
+            <div class="mb-3">
+                {% if movie.release_date %}
+                <span class="badge bg-primary me-2">Released: {{ movie.release_date.strftime('%b %d, %Y') }}</span>
+                {% endif %}
+                
+                {% if movie.duration %}
+                <span class="badge bg-secondary me-2">{{ movie.duration }} min</span>
+                {% endif %}
+                
+                {% for genre in movie.genres %}
+                <span class="badge bg-info me-1">{{ genre.name }}</span>
+                {% endfor %}
+            </div>
+            
+            <!-- Description -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Synopsis</h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">
+                        {% if movie.description %}
+                        {{ movie.description }}
+                        {% else %}
+                        No description available.
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+            
+            <!-- Cast -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Cast</h5>
+                </div>
+                <div class="card-body">
+                    {% if movie.actors %}
+                    <div class="row">
+                        {% for actor in movie.actors %}
+                        <div class="col-md-6 mb-2">
+                            <div class="d-flex align-items-center">
+                                <div class="bg-secondary rounded-circle text-center me-2" style="width: 40px; height: 40px; line-height: 40px;">
+                                    <i class="fas fa-user text-light"></i>
+                                </div>
+                                <div>
+                                    <h6 class="mb-0">{{ actor.name }}</h6>
+                                    {% if actor.birth_date %}
+                                    <small class="text-muted">Born: {{ actor.birth_date.strftime('%b %d, %Y') }}</small>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="card-text">No cast information available.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Upcoming Showings -->
+    <div class="card">
+        <div class="card-header bg-primary text-white">
+            <h4 class="mb-0">Upcoming Showings</h4>
+        </div>
+        <div class="card-body">
+            {% if upcoming_showings %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th>Theater</th>
+                            <th>Price</th>
+                            <th>Available Seats</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for showing in upcoming_showings %}
+                        <tr>
+                            <td>{{ showing.showing_time.strftime('%a, %b %d, %Y') }}</td>
+                            <td>{{ showing.showing_time.strftime('%I:%M %p') }}</td>
+                            <td>{{ showing.theater.name }}</td>
+                            <td>${{ showing.price }}</td>
+                            <td>
+                                {% if showing.available_seats > 0 %}
+                                <span class="badge bg-success">{{ showing.available_seats }} available</span>
+                                {% else %}
+                                <span class="badge bg-danger">Sold Out</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if showing.available_seats > 0 %}
+                                <a href="{{ url_for('showing_detail', showing_id=showing.id) }}" 
+                                   class="btn btn-primary btn-sm">Book Tickets</a>
+                                {% else %}
+                                <button class="btn btn-secondary btn-sm" disabled>Sold Out</button>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle me-2"></i>
+                No upcoming showings for this movie. Please check back later.
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

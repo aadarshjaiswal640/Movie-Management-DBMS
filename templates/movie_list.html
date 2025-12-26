@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+
+{% block title %}Movies - MovieHub{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="mb-4">Movies</h1>
+    
+    <!-- Search and Filter -->
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <form method="GET" action="{{ url_for('movie_list') }}" class="d-flex">
+                <input class="form-control me-2" type="search" name="search" placeholder="Search movies..." 
+                       value="{{ search_query }}" aria-label="Search">
+                <button class="btn btn-outline-primary" type="submit">Search</button>
+            </form>
+        </div>
+        <div class="col-md-4">
+            <form method="GET" action="{{ url_for('movie_list') }}" class="d-flex">
+                {% if search_query %}
+                <input type="hidden" name="search" value="{{ search_query }}">
+                {% endif %}
+                <select class="form-select me-2" name="genre" onchange="this.form.submit()">
+                    <option value="">All Genres</option>
+                    {% for genre in genres %}
+                    <option value="{{ genre.id }}" {% if current_genre == genre.id %}selected{% endif %}>
+                        {{ genre.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+                <button class="btn btn-outline-secondary" type="button" 
+                        onclick="window.location.href='{{ url_for('movie_list') }}'">
+                    Reset
+                </button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Movies Grid -->
+    {% if movies.items %}
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4 mb-4">
+        {% for movie in movies.items %}
+        <div class="col">
+            <div class="card h-100">
+                {% if movie.poster_url %}
+                <img src="{{ movie.poster_url }}" class="card-img-top" alt="{{ movie.title }}">
+                {% else %}
+                <div class="card-img-top bg-secondary d-flex align-items-center justify-content-center" style="height: 250px;">
+                    <i class="fas fa-film fa-4x text-light"></i>
+                </div>
+                {% endif %}
+                <div class="card-body">
+                    <h5 class="card-title">{{ movie.title }}</h5>
+                    {% if movie.genres %}
+                    <p class="card-text">
+                        {% for genre in movie.genres %}
+                        <span class="badge bg-secondary me-1">{{ genre.name }}</span>
+                        {% endfor %}
+                    </p>
+                    {% endif %}
+                    <p class="card-text">
+                        <small class="text-muted">
+                            {% if movie.release_date %}
+                            Released: {{ movie.release_date.strftime('%b %d, %Y') }}
+                            {% endif %}
+                            {% if movie.duration %}
+                            | {{ movie.duration }} min
+                            {% endif %}
+                        </small>
+                    </p>
+                    <p class="card-text">{{ movie.description|truncate(100) }}</p>
+                </div>
+                <div class="card-footer">
+                    <a href="{{ url_for('movie_detail', movie_id=movie.id) }}" class="btn btn-primary btn-sm w-100">
+                        View Details
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    
+    <!-- Pagination -->
+    <nav aria-label="Movie pagination">
+        <ul class="pagination justify-content-center">
+            {% for page in movies.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
+                {% if page %}
+                    {% if page == movies.page %}
+                    <li class="page-item active">
+                        <span class="page-link">{{ page }}</span>
+                    </li>
+                    {% else %}
+                    <li class="page-item">
+                        <a class="page-link" 
+                           href="{{ url_for('movie_list', page=page, search=search_query, genre=current_genre) }}">
+                            {{ page }}
+                        </a>
+                    </li>
+                    {% endif %}
+                {% else %}
+                    <li class="page-item disabled">
+                        <span class="page-link">…</span>
+                    </li>
+                {% endif %}
+            {% endfor %}
+        </ul>
+    </nav>
+    
+    {% else %}
+    <div class="alert alert-info text-center">
+        <i class="fas fa-info-circle me-2"></i>
+        No movies found matching your criteria. Please try a different search or filter.
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+
+{% block title %}
+    {% if action == 'add' %}Add Actor{% else %}Edit Actor{% endif %} - MovieHub
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        {% if action == 'add' %}
+                        <i class="fas fa-user-plus me-2"></i>Add New Actor
+                        {% else %}
+                        <i class="fas fa-edit me-2"></i>Edit Actor
+                        {% endif %}
+                    </h4>
+                </div>
+                
+                <div class="card-body">
+                    <form method="POST" 
+                          action="{% if action == 'add' %}{{ url_for('admin_add_actor') }}{% else %}{{ url_for('admin_edit_actor', actor_id=actor.id) }}{% endif %}">
+                        {{ form.hidden_tag() }}
+                        
+                        <div class="mb-3">
+                            {{ form.name.label(class="form-label") }}
+                            {{ form.name(class="form-control") }}
+                            {% for error in form.name.errors %}
+                            <div class="text-danger">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            {{ form.bio.label(class="form-label") }}
+                            {{ form.bio(class="form-control", rows=4) }}
+                            {% for error in form.bio.errors %}
+                            <div class="text-danger">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            {{ form.birth_date.label(class="form-label") }}
+                            {{ form.birth_date(class="form-control", type="date") }}
+                            {% for error in form.birth_date.errors %}
+                            <div class="text-danger">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        
+                        <div class="d-flex justify-content-between mt-4">
+                            <a href="{{ url_for('admin_actors') }}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left me-1"></i>Back to Actors
+                            </a>
+                            {{ form.submit(class="btn btn-primary") }}
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

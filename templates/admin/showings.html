@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Showings - Admin - MovieHub{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Manage Showings</h1>
+        <a href="{{ url_for('admin_add_showing') }}" class="btn btn-primary">
+            <i class="fas fa-plus-circle me-2"></i>Add Showing
+        </a>
+    </div>
+    
+    <div class="card">
+        <div class="card-header">
+            <div class="d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">All Showings</h5>
+                <form class="d-flex">
+                    <select class="form-select me-2" name="filter">
+                        <option value="upcoming">Upcoming</option>
+                        <option value="past">Past</option>
+                        <option value="all">All</option>
+                    </select>
+                    <button class="btn btn-outline-success" type="submit">Filter</button>
+                </form>
+            </div>
+        </div>
+        <div class="card-body">
+            {% if showings %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Movie</th>
+                            <th>Theater</th>
+                            <th>Date & Time</th>
+                            <th>Price</th>
+                            <th>Available Seats</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for showing in showings %}
+                        <tr>
+                            <td>{{ showing.id }}</td>
+                            <td>{{ showing.movie.title }}</td>
+                            <td>{{ showing.theater.name }}</td>
+                            <td>
+                                <div>{{ showing.showing_time.strftime('%a, %b %d, %Y') }}</div>
+                                <small class="text-muted">{{ showing.showing_time.strftime('%I:%M %p') }}</small>
+                            </td>
+                            <td>${{ showing.price }}</td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="me-2">
+                                        {{ showing.available_seats }}/{{ showing.theater.capacity }}
+                                    </div>
+                                    <div class="progress flex-grow-1" style="height: 10px;">
+                                        {% set percentage = (showing.available_seats / showing.theater.capacity) * 100 %}
+                                        <div class="progress-bar bg-success" role="progressbar" 
+                                             style="width: {{ percentage }}%" 
+                                             aria-valuenow="{{ showing.available_seats }}" 
+                                             aria-valuemin="0" 
+                                             aria-valuemax="{{ showing.theater.capacity }}"></div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="btn-group" role="group">
+                                    <a href="{{ url_for('showing_detail', showing_id=showing.id) }}" 
+                                       class="btn btn-sm btn-outline-primary" title="View">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    <button type="button" class="btn btn-sm btn-outline-danger" 
+                                            data-bs-toggle="modal" data-bs-target="#deleteModal{{ showing.id }}" title="Delete">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                                
+                                <!-- Delete Confirmation Modal -->
+                                <div class="modal fade" id="deleteModal{{ showing.id }}" tabindex="-1" 
+                                     aria-labelledby="deleteModalLabel{{ showing.id }}" aria-hidden="true">
+                                    <div class="modal-dialog">
+                                        <div class="modal-content">
+                                            <div class="modal-header bg-danger text-white">
+                                                <h5 class="modal-title" id="deleteModalLabel{{ showing.id }}">
+                                                    Confirm Delete
+                                                </h5>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <p>Are you sure you want to delete this showing?</p>
+                                                <p><strong>Movie:</strong> {{ showing.movie.title }}</p>
+                                                <p><strong>Theater:</strong> {{ showing.theater.name }}</p>
+                                                <p><strong>Date & Time:</strong> {{ showing.showing_time.strftime('%a, %b %d, %Y at %I:%M %p') }}</p>
+                                                <p class="text-danger">This action cannot be undone and will cancel all associated bookings.</p>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                                <form action="{{ url_for('admin_delete_showing', showing_id=showing.id) }}" method="post">
+                                                    <button type="submit" class="btn btn-danger">Delete</button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Confirm Booking Form -->
+                                <form action="{{ url_for('confirm_booking', showing_id=showing.id) }}" method="post">
+                                    <input type="hidden" name="selected_seats" id="selectedSeats" value="">
+                                    <input type="hidden" name="number_of_seats" id="numberOfSeats" value="1">
+                                    <button type="submit" class="btn btn-success">Confirm Booking</button>
+                                </form>
+                                
+                                <!-- Booking Summary -->
+                                <div class="booking-summary">
+                                    <h3>Your Booking</h3>
+                                    <p><strong>Movie:</strong> {{ showing.movie.title }}</p>
+                                    <p><strong>Theater:</strong> {{ showing.theater.name }}</p>
+                                    <p><strong>Date & Time:</strong> {{ showing.showing_time.strftime('%a, %b %d, %Y at %I:%M %p') }}</p>
+                                    <p><strong>Price:</strong> ${{ showing.price }} per seat</p>
+                                    <p><strong>Available Seats:</strong> {{ showing.available_seats }}</p>
+
+                                    <!-- Confirm Booking Button -->
+                                    <form action="{{ url_for('confirm_booking', showing_id=showing.id) }}" method="post">
+                                        <button type="submit" class="btn btn-success">Confirm Booking</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="alert alert-info">
+                No showings found in the database. Click the "Add Showing" button to add a new showing.
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
